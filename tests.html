@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Leveling — Unit Tests</title>
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 20px; background: #0E1310; color: #F2F5F3; }
+    .pass { color: #4ADE80; }
+    .fail { color: #F87171; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Leveling — Tests unitaires</h1>
+  <pre id="summary">Exécution...</pre>
+  <ul id="results"></ul>
+  <script type="module">
+    import {
+      computeBMR,
+      computeTDEE,
+      calculateNutritionTargets,
+      epley1RM,
+      getProgressiveOverloadSuggestion,
+      computeMovingAverage7d,
+      computeRollingCalorieAverage7d,
+      computeAdaptiveCalorieAdjustment,
+      kgToUnit,
+      unitToKg
+    } from './personalize.js';
+    import { mergeStates } from './driveSync.js';
+
+    const results = [];
+    function test(name, fn) {
+      try {
+        fn();
+        results.push({ name, ok: true });
+      } catch (err) {
+        results.push({ name, ok: false, error: err.message });
+      }
+    }
+    function assertEqual(actual, expected, msg = '') {
+      if (actual !== expected) throw new Error(`${msg} attendu ${expected}, reçu ${actual}`);
+    }
+    function assertNear(actual, expected, eps = 0.05, msg = '') {
+      if (Math.abs(actual - expected) > eps) throw new Error(`${msg} attendu ~${expected}, reçu ${actual}`);
+    }
+
+    test('BMR Homme (80kg, 175cm, 30 ans)', () => {
+      // 10*80 + 6.25*175 - 5*30 + 5 = 800 + 1093.75 - 150 + 5 = 1748.75 -> 1749
+      assertEqual(computeBMR(80, 175, 30, 'male'), 1749);
+    });
+
+    test('BMR Femme (62kg, 165cm, 28 ans)', () => {
+      // 620 + 1031.25 - 140 - 161 = 1350.25 -> 1350
+      assertEqual(computeBMR(62, 165, 28, 'female'), 1350);
+    });
+
+    test('TDEE (BMR 1749 × 1.4)', () => {
+      assertEqual(computeTDEE(1749, 1.4), 2449);
+    });
+
+    test('calculateNutritionTargets (perte de poids + fibres)', () => {
+      const t = calculateNutritionTargets({ goal: 'lose', sex: 'male', age: 30, heightCm: 175, startWeight: 80, sessionsPerWeek: 3, diet: 'classic' }, 80);
+      assertEqual(t.bmr, 1749);
+      assertEqual(t.tdee, 2449);
+      assertEqual(t.calorieTarget, 2029);
+      assertEqual(t.proteinTarget, 144);
+      if (t.fiberTarget < 25) throw new Error('Fibres trop basses');
+    });
+
+    test('1RM Epley (100 kg × 10 rép = 133.3 kg)', () => {
+      assertNear(epley1RM(100, 10), 133.3, 0.1);
+    });
+
+    test('1RM Epley (1 rep = charge exacte)', () => {
+      assertEqual(epley1RM(90, 1), 90);
+    });
+
+    test('Surcharge progressive (+2,5 kg si toutes rép. cibles atteintes)', () => {
+      const sug = getProgressiveOverloadSuggestion(
+        [{ type: 'N', weight: 60, reps: 10 }, { type: 'N', weight: 60, reps: 10 }],
+        10
+      );
+      assertEqual(sug.suggestedWeight, 62.5);
+    });
+
+    test('Surcharge progressive (null si cible non atteinte)', () => {
+      const sug = getProgressiveOverloadSuggestion(
+        [{ type: 'N', weight: 60, reps: 10 }, { type: 'N', weight: 60, reps: 8 }],
+        10
+      );
+      assertEqual(sug, null);
+    });
+
+    test('Moyenne mobile poids sur 7 jours', () => {
+      const series = computeMovingAverage7d([
+        { date: '2026-12-01', weight: 80 },
+        { date: '2026-12-03', weight: 79 },
+        { date: '2026-12-07', weight: 78 },
+        { date: '2026-12-10', weight: 77 }
+      ]);
+      assertNear(series[2].ma7, 79.0, 0.01, 'Jour 7 (window 1-7)');
+      // Jour 10 window: 4..10 -> 78 et 77 => 77.5
+      assertNear(series[3].ma7, 77.5, 0.01, 'Jour 10 (window 4-10)');
+    });
+
+    test('Moyenne calorique glissante 7 jours', () => {
+      const days = {
+        '2026-12-28': { meals: { lunch: [{ kcal: 1800 }] } },
+        '2026-12-27': { meals: { lunch: [{ kcal: 2000 }] } },
+        '2026-12-20': { meals: { lunch: [{ kcal: 3500 }] } } // hors fenêtre 7j
+      };
+      const avg = computeRollingCalorieAverage7d(days, '2026-12-28');
+      assertEqual(avg.loggedDays, 2);
+      assertEqual(avg.averageKcal, 1900);
+    });
+
+    test('Ajustement calorique adaptatif 14 jours (plateau perte de poids)', () => {
+      const adj = computeAdaptiveCalorieAdjustment(
+        { goal: 'lose', calorieTarget: 2000 },
+        [{ date: '2026-12-16', weight: 80.0 }, { date: '2026-12-28', weight: 80.0 }],
+        {},
+        '2026-12-28'
+      );
+      assertEqual(adj.ready, true);
+      assertEqual(adj.deltaKcal, -150);
+      assertEqual(adj.recommendedKcal, 1850);
+    });
+
+    test('Conversion kg <-> lbs', () => {
+      assertNear(kgToUnit(100, 'lbs'), 220.5, 0.1);
+      assertNear(unitToKg(220.5, 'lbs'), 100, 0.1);
+    });
+
+    test('Fusion Google Drive mergeStates (conserve les jours des 2 appareils)', () => {
+      const local = { updatedAt: 2000, days: { '2026-12-28': { waterMl: 500 } }, weightLog: [{ date: '2026-12-28', weight: 79 }] };
+      const remote = { updatedAt: 1000, days: { '2026-12-27': { waterMl: 1500 } }, weightLog: [{ date: '2026-12-27', weight: 80 }] };
+      const { merged } = mergeStates(local, remote);
+      assertEqual(merged.days['2026-12-28'].waterMl, 500);
+      assertEqual(merged.days['2026-12-27'].waterMl, 1500);
+      assertEqual(merged.weightLog.length, 2);
+    });
+
+    const passed = results.filter((r) => r.ok).length;
+    document.getElementById('summary').textContent = `${passed}/${results.length} tests réussis`;
+    document.getElementById('results').innerHTML = results
+      .map((r) => `<li class="${r.ok ? 'pass' : 'fail'}">${r.ok ? 'PASS' : 'FAIL'} — ${r.name}${r.error ? ' : ' + r.error : ''}</li>`)
+      .join('');
+    window.__TEST_SUMMARY__ = { passed, total: results.length, failed: results.filter((r) => !r.ok) };
+  </script>
+</body>
+</html>

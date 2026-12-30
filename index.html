@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#16A34A">
+  <meta name="description" content="Leveling — Application de coaching sport et nutrition sur mesure, gratuite et installable sur ordinateur et téléphone.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Leveling">
+  <title>Leveling — Sport &amp; Nutrition</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar (Desktop) -->
+    <aside class="sidebar" aria-label="Navigation principale">
+      <div class="brand">
+        <svg class="brand-logo brand-logo-svg" viewBox="0 0 512 512" width="38" height="38" aria-hidden="true">
+          <defs>
+            <linearGradient id="lvlBgDesk" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="var(--logo-bg-1)"/>
+              <stop offset="100%" stop-color="var(--logo-bg-2)"/>
+            </linearGradient>
+            <linearGradient id="lvlAccDesk" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="var(--logo-accent)"/>
+              <stop offset="100%" stop-color="#FFFFFF"/>
+            </linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="116" fill="url(#lvlBgDesk)"/>
+          <path d="M132 346 L256 226 L380 346" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M132 254 L256 134 L380 254" fill="none" stroke="url(#lvlAccDesk)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="256" cy="364" r="22" fill="var(--logo-accent)"/>
+        </svg>
+        <div>
+          <div class="brand-name">Leveling</div>
+          <div class="brand-sub" id="sidebar-rank-sub">Niv. 1 • Recrue</div>
+        </div>
+      </div>
+
+      <div class="xp-sidebar-box">
+        <div class="xp-sidebar-top">
+          <span id="sidebar-level-label">Niveau 1</span>
+          <span id="sidebar-xp-label">0 / 120 XP</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="sidebar-xp-fill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <button class="nav-item active" data-tab="today" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+          <span>Aujourd’hui</span>
+        </button>
+        <button class="nav-item" data-tab="sport" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5 17.5 17.5"/><path d="M3 10l4-4 3 3-4 4z"/><path d="M14 17l4-4 3 3-4 4z"/><path d="M2 12l2-2"/><path d="M20 14l2-2"/></svg>
+          <span>Sport</span>
+        </button>
+        <button class="nav-item" data-tab="nutrition" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+          <span>Nutrition</span>
+        </button>
+        <button class="nav-item" data-tab="recipes" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span>Recettes</span>
+        </button>
+        <button class="nav-item" data-tab="progress" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span>Progrès</span>
+        </button>
+        <button class="nav-item" data-tab="settings" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Paramètres</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="streak-card" id="sidebar-streak">
+          <span class="streak-flame">🔥</span>
+          <div>
+            <strong id="streak-count-desktop">0 jour</strong>
+            <small>Série active</small>
+          </div>
+        </div>
+        <div class="sidebar-actions">
+          <button class="btn-icon-text" id="btn-install-desktop" type="button" title="Installer sur l'appareil">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Installer l’app</span>
+          </button>
+          <button class="btn-icon-text" id="btn-theme-desktop" type="button" title="Changer de thème">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <span id="theme-label-desktop">Mode sombre</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Container -->
+    <div class="main-wrap">
+      <!-- Mobile Header -->
+      <header class="mobile-header">
+        <div class="brand-inline">
+          <svg class="brand-logo-sm brand-logo-svg" viewBox="0 0 512 512" width="30" height="30" aria-hidden="true">
+            <defs>
+              <linearGradient id="lvlBgMob" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="var(--logo-bg-1)"/>
+                <stop offset="100%" stop-color="var(--logo-bg-2)"/>
+              </linearGradient>
+              <linearGradient id="lvlAccMob" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="var(--logo-accent)"/>
+                <stop offset="100%" stop-color="#FFFFFF"/>
+              </linearGradient>
+            </defs>
+            <rect width="512" height="512" rx="116" fill="url(#lvlBgMob)"/>
+            <path d="M132 346 L256 226 L380 346" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M132 254 L256 134 L380 254" fill="none" stroke="url(#lvlAccMob)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="256" cy="364" r="22" fill="var(--logo-accent)"/>
+          </svg>
+          <span class="brand-name-sm">Leveling</span>
+          <span class="pill-level" id="level-pill-mobile">Niv. 1</span>
+        </div>
+        <div class="mobile-header-actions">
+          <span class="pill-streak" id="streak-pill-mobile">🔥 0j</span>
+          <button class="icon-btn" id="btn-install-mobile" type="button" aria-label="Installer l'application">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-settings-mobile" data-tab="settings" type="button" aria-label="Paramètres">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-theme-mobile" type="button" aria-label="Mode sombre">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Active View -->
+      <main id="app-content" class="app-content" tabindex="-1"></main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Navigation mobile">
+      <button class="bottom-nav-item active" data-tab="today" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+        <span>Aujourd’hui</span>
+      </button>
+      <button class="bottom-nav-item" data-tab="sport" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5 17.5 17.5"/><path d="M3 10l4-4 3 3-4 4z"/><path d="M14 17l4-4 3 3-4 4z"/></svg>
+        <span>Sport</span>
+      </button>
+      <button class="bottom-nav-item" data-tab="nutrition" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+        <span>Nutrition</span>
+      </button>
+      <button class="bottom-nav-item" data-tab="recipes" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <span>Recettes</span>
+      </button>
+      <button class="bottom-nav-item" data-tab="progress" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        <span>Progrès</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Floating AI Coach Button -->
+  <button id="fab-ai-coach" class="fab-ai-coach" type="button" aria-label="Ouvrir le Coach IA Leveling">
+    <span>✨</span>
+    <span>Coach IA</span>
+  </button>
+
+  <!-- Floating Rest Timer Banner (when active) -->
+  <div id="floating-timer" class="floating-timer hidden" role="status" aria-live="polite"></div>
+
+  <!-- Onboarding Wizard Root -->
+  <div id="onboarding-root"></div>
+
+  <!-- Modals & Toasts -->
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
